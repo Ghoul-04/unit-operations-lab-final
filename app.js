@@ -97,7 +97,7 @@ return `<div class="lesson" style="${theme(i)};--glow:${pal[i][2]}"><div class="
 <div class="chapters">${names.map((s,j)=>`<a href="#${path(j)}" ${part===j?'aria-current="page"':''}>${icon(['study','cube','solve','quiz'][j],19)}${s}</a>`).join('')}</div>
 <div class="chapter">${part===0?overview(i):part===1?labPart(i,t):part===2?mathPart(i):practicePart(i)}</div>
 <div class="row nextPart">${part>0?btn(path(part-1),icon(tr('next','go'),18)+names[part-1]):''}${part<3?btn(path(part+1),tr('التالي','Next')+' · '+names[part+1]+forward(),'primary'):toggle}</div>
-<details class="sources"><summary>${tr("مصادر التجربة","Sources")}</summary><p class="ref" dir="rtl">${t.source} · ملخّص الامتحان ص ${[3,1,5,7][i]}–${[4,2,6,8][i]} · الدليل الثنائي ص ${["1–4","4–6","6–8","8–10"][i]}</p></details></div>`
+</div>`
 }
 function labPart(i,t){
 return `<div class="panel lab"><div><h2>${tr('خطوات التجربة','Procedure')}</h2><p>${tr('شغّل التجربة أو اختار خطوة. اسحب حتى تدوّر الجهاز.','Play or select a step. Drag the model to rotate it.')}</p>
@@ -135,8 +135,9 @@ if(!onLab())mode3=true
 document.documentElement.dir=tr('rtl','ltr');document.documentElement.lang=tr('ar','en')
 header()
 document.getElementById('main').innerHTML=page==='lesson'?lesson():page==='papers'?paperIndex():page==='quiz'?quizPage():page==='solve'?solvePage():page==='expected'?examPage():page==='laws'?crumbs(tr('القوانين','Equations'))+`<h1>${tr('ورقة القوانين','Formula sheet')}</h1>`+topics.map((t,i)=>`<div class="panel" style="${theme(i)}"><h2><a href="#lesson/${i}/math">${title(i)}</a></h2>${equations(i)}</div>`).join(''):home()
-document.querySelector('footer').innerHTML=`<span class="saved">${icon('check',15)}${tr('تقدّمك محفوظ على هذا الجهاز','Progress saved on this device')}</span><div class="signature" dir="rtl" lang="ar"><span>${icon('pen',17)}تطوير وتصميم</span><strong>محمد علاء</strong></div><a class="footbrand" href="#study" dir="ltr">Unit<b>Lab</b></a>`
+document.querySelector('footer').innerHTML=`<span class="saved">${icon('check',15)}${tr('تقدّمك محفوظ على هذا الجهاز','Progress saved on this device')}</span><style>footer{display:flex;flex-direction:row;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:18px}footer .footbrand{display:none}.signature{margin-left:0;margin-right:auto;flex-direction:row;gap:6px;padding:6px 11px;background:linear-gradient(115deg,#ede7ff,#e3f5ff);border-radius:12px;border:1px solid #d9dffa}.signature span{font-size:11px;gap:4px}.signature strong{font-size:14px;color:#4330aa}.signature strong:before,.signature strong:after{display:none}.signature svg{width:14px}@media(max-width:420px){footer .saved{display:none}}</style><div class="signature" dir="rtl" lang="ar"><span>${icon('pen',17)}تطوير وتصميم</span><strong>محمد علاء</strong></div><a class="footbrand" href="#study" dir="ltr">Unit<b>Lab</b></a>`
 if(onLab())apparatus();else {paint();if($id('scrub')){playLabel();syncStage()}}
+document.querySelectorAll('.find button,main>p.panel').forEach(el=>{if(el.textContent.includes('كل المصادر'))el.textContent=el.textContent.replace('كل المصادر','الكل')})
 if(up)window.scrollTo(0,0)
 }
 function route(){
