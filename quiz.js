@@ -57,7 +57,7 @@ k=q.order.join('')
 }
 if(r.m===1){
 let f=document.getElementById('uqN')
-let s=f.value.trim().replace(/[٠-٩]/g,n=>n.charCodeAt(0)-1632).replace(/[۰-۹]/g,n=>n.charCodeAt(0)-1776).replace(/[٬,]/g,'').replace('٫','.')
+let s=normalizedNumber(f.value)
 if(!/^\d+(\.\d+)?$/.test(s)){f.setCustomValidity(tr('اكتب رقم فقط','Enter a number'));f.reportValidity();return}
 k=Number(s)
 }
@@ -72,7 +72,7 @@ return `<h1>${tr('اختبر نفسك','Quiz')}</h1><p>${tr('أسئلة تدري
 <div class="panel row uqTop"><div><h2>${tr('التحدّي الشامل','Mixed practice')}</h2>${tr('40 سؤال • أربع طرق للإجابة','40 questions • four formats')} <bdi>${state.scores[-1]||''}</bdi></div>${btn('quiz/all',icon('quiz')+tr('ابدأ التحدّي','Start challenge'),'primary')}</div>
 <h3>${tr('حسب طريقة الإجابة','By format')}</h3><div class="uqGrid">${uqNames().map((s,i)=>card('mode'+i,s,i===3?4:12,'m'+i)).join('')}</div>
 <h3>${tr('حسب التجربة','By topic')}</h3><div class="uqGrid">${topics.map((t,i)=>card(i,title(i),10,i)).join('')}</div>
-<div class="row panel"><h3>${tr('امتحان كتابي','Written exam')}</h3>${btn('mock',icon('exam')+tr('محاكاة 2024','2024 mock'))}${btn('expected',tr('الامتحان المتوقّع','Expected final'),'primary')}</div>`
+<div class="row panel"><h3>${tr('امتحان كتابي','Written exam')}</h3>${btn('expected',tr('الامتحان المتوقّع','Expected final'),'primary')}</div>`
 }
 function quizPage(){
 if(!quiz)return uqHome()

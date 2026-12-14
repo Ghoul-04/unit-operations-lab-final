@@ -74,7 +74,12 @@ const workbooks=[
 ]
 
 function solveLink(i){return btn('solve/'+(2*i),icon('math')+tr('طريقة الحل','Walkthrough'),'primary')}
-function readNum(s){return Number(s.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replaceAll('٫','.').replace(/[,٬]/g,''))}
+function normalizedNumber(s){
+ let v=s.trim().replace(/[٠-٩]/g,n=>n.charCodeAt(0)-1632).replace(/[۰-۹]/g,n=>n.charCodeAt(0)-1776).replaceAll('٬','').replace(/[٫]/g,'.').replace('−','-')
+ if(/^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(v))return v.replaceAll(',','')
+ return v.replace(/[،,]/,'.')
+}
+function readNum(s){let v=normalizedNumber(s);return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v)?Number(v):NaN}
 function checkSolve(f,k){
 let [, ,v,t,h]=workbooks[k][6],x=readNum(f.elements[0].value.trim())
 f.querySelector('output').innerHTML=!f.elements[0].value.trim()||!Number.isFinite(x)?'اكتب رقم · Enter a number':Math.abs(x-v)<=t+1e-8?`✓ صحيح · Correct<br>${h} ≈ ${+v.toFixed(3)}`:`جرّب مرة ثانية · Try again<br>${h}`
@@ -97,15 +102,15 @@ ${fit?`<details><summary>${tr('شوف الجدول الكامل والرسم','F
 function walkNext(b){let n=b.closest('details').nextElementSibling;n.open=true;n.scrollIntoView({block:'nearest'});n.querySelector('summary').focus({preventScroll:true})}
 let stageTopic=0,clockT=0,playing=false,speed=1,frame,lastRun=0
 const $id=n=>document.getElementById(n)
-const onLab=()=>page==='lesson'
+const onLab=()=>page==='lesson'&&chapter()===1
 function playLabel(){
 let el=$id('playLab')
 if(!el)return
-el.innerHTML=playing?icon('pause')+tr('إيقاف مؤقت','Pause'):icon('play')+(clockT>=4?tr('إعادة التشغيل','Replay'):clockT>0?tr('كمّل التجربة','Resume'):tr('شغّل التجربة','Run experiment'))
+el.innerHTML=playing?icon('pause')+tr('إيقاف مؤقت','Pause'):icon('play')+(clockT>=4?tr('إعادة التشغيل','Replay'):clockT>0?tr('كمّل التجربة','Resume'):tr('شغّل التجربة','Run lab'))
 el.setAttribute('aria-pressed',String(playing))
 }
 function transport(){
-return `<div class="timeline"><button class="primary" id="playLab" onclick="toggleLab()"></button><button id="resetLab" onclick="seekLab(0)" aria-label="Restart">${icon('again')}</button><input dir="ltr" type="range" id="scrub" min="0" max="4" step=".01" value="${clockT}" aria-label="Simulation progress" oninput="seekLab(+this.value)"><button id="rate" dir="ltr" onclick="speed=speed===1?2:speed===2?.5:1;this.textContent=speed+'×'">${speed}×</button></div>`
+return `<div class="timeline"><button class="primary" id="playLab" onclick="toggleLab()"></button><button id="resetLab" onclick="seekLab(0)" aria-label="Restart">${icon('again')}</button><input dir="ltr" type="range" id="scrub" min="0" max="4" step=".01" value="${clockT}" aria-label="Simulation progress" oninput="seekLab(+this.value)"><button id="rate" aria-label="${tr('سرعة التشغيل','Playback speed')}" dir="ltr" onclick="speed=speed===1?2:speed===2?.5:1;this.textContent=speed+'×'">${speed}×</button></div>`
 }
 function stopLab(){
 playing=false;cancelAnimationFrame(frame);lastRun=0;playLabel()
@@ -146,6 +151,7 @@ if(note&&note.dataset.n!==i+'-'+j){note.dataset.n=i+'-'+j;note.innerHTML=`<bdi d
 let canvas=document.querySelector('canvas[data-step]')
 if(!canvas)return
 let changed=+canvas.dataset.step!==j
+if(changed)document.querySelectorAll('.spot').forEach((b,k)=>b.classList.toggle('on',k===j))
 canvas.dataset.step=j
 if((failed||!mode3)&&changed)canvas.previousElementSibling.innerHTML=diagram(i,j)
 if(!mode3||failed)canvas.previousElementSibling.style.setProperty('--phase',clockT-j)
@@ -154,29 +160,40 @@ paint(true)
 function updateCaption(i,s){
 let t=topics[i],el=document.querySelector('.caption')
 if(!el)return
-el.innerHTML=`<strong>${s+1} / 4 · ${t.steps[s][1]}</strong><p dir="rtl">${t.steps[s][2]}</p><p dir="ltr">${t.steps[s][3]}</p><div class="row"><button onclick="setStep(${s-1})" ${s?'':'disabled'}>${tr('السابق','Back')}</button><button class="primary" onclick="setStep(${(s+1)%4})">${s===3?tr('من البداية','Replay'):tr('الخطوة التالية','Next step')}</button></div>`
+el.innerHTML=`<strong><bdi>${s+1} / 4</bdi> · ${tr(t.steps[s][0],t.steps[s][1])}</strong>${readPair(t.steps[s][2],t.steps[s][3])}<div class="row"><button onclick="setStep(${s-1})" ${s?'':'disabled'}>${tr('السابق','Back')}</button><button class="primary" onclick="setStep(${(s+1)%4})">${s===3?tr('من البداية','Replay'):tr('الخطوة التالية','Next step')}</button></div>`
 }
 function switchStage(i){
 stopLab();stageTopic=i;clockT=0
 $id('liveModel').innerHTML=art(i,0)
 document.querySelectorAll('.switcher button').forEach((el,j)=>el.setAttribute('aria-pressed',String(j===i)))
 $id('stageName').textContent=topics[i].en
-$id('liveLink').href='#lesson/'+i
+$id('liveLink').href='#lesson/'+i+'/lab'
+$id('readLive').href='#lesson/'+i
+document.querySelector('.studio').style.setProperty('--glow',pal[i][2])
 syncStage();playLabel()
 }
-function studio(){
-return `<section class="studio"><div class="studioText">
-<span class="overline">${icon('cube',18)} ${tr('المختبر التفاعلي','Interactive Lab')}</span><h1>${tr('مختبر الوحدات الصناعية','Unit Operations Lab')}</h1>
-<p>${tr('اختار جهاز وشغّله حتى تشوف التجربة خطوة بخطوة.','Choose an apparatus and run the experiment step by step.')}</p>
-<div class="switcher">${topics.map((t,i)=>`<button aria-pressed="${i===stageTopic}" onclick="switchStage(${i})">${title(i)}</button>`).join('')}</div></div>
-<div class="theatre" dir="ltr"><div class="orbits"></div><div id="liveModel">${art(stageTopic,0)}</div><span id="stageName">${topics[stageTopic].en}</span><a href="#lesson/${stageTopic}" aria-label="Open experiment" id="liveLink">${icon('expand')}</a>
-<span id="stageNote" dir="${tr('rtl','ltr')}"></span></div>${transport()}</section>`
+function traces(){
+return `<svg class="traces" viewBox="0 0 660 420" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="ribbon" x1="0" y1="1" x2=".95" y2="0"><stop stop-color="#ac77ff"/><stop offset=".5" stop-color="var(--glow)"/><stop offset="1" stop-color="#d6caff" stop-opacity="0"/></linearGradient></defs>
+${Array.from({length:13},(_,k)=>`<path d="M-60 ${92+15*k} Q 110 ${526-4*k}, 328 ${228+6*k} T 745 ${88-7*k}" stroke="url(#ribbon)" stroke-width=".85" opacity="${.38-k*.018}"/>`).join('')}
+<g stroke="url(#ribbon)" opacity=".54"><path d="M47 50v30m-15-15h30m467 239h23m-11-11v22M79 307v18m-9-9h18M475 55v18m-9-9h18"/><path d="m79 142 31 18v36l-31 18-31-18v-36zM110 160l28-16M48 196l-23 14M511 235l28 16 28-16v-32l-28-16-28 16zM567 235l24 14"/></g>
+<g fill="var(--glow)">${[[79,142],[110,160],[48,196],[138,144],[511,235],[539,187],[591,249],[510,109],[159,318],[340,42]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3+1.5}"/>`).join('')}</g></svg>`
 }
+function studio(){
+return `<section class="studio" style="--glow:${pal[stageTopic][2]}"><div class="studioText">
+<span class="overline">${icon('cube',18)} ${tr('المختبر التفاعلي','Interactive lab')}</span>
+<h1>${tr('مختبر <em>الوحدات الصناعية</em>','<em>Unit Operations</em> Lab')}</h1>
+<p>${tr('اختار تجربة وشغّل الجهاز، أو ابدأ بالشرح خطوة بخطوة.','Pick an experiment to run the model or explore the lesson.')}</p>
+<div class="switcher">${topics.map((t,i)=>`<button style="--chip:${pal[i][2]}" aria-pressed="${i===stageTopic}" onclick="switchStage(${i})">${icon(symbols[i],18)}${title(i)}</button>`).join('')}</div></div>
+<div class="theatre" dir="ltr">${traces()}<div class="orbits"></div><div id="liveModel">${art(stageTopic,0)}</div><span id="stageName">${topics[stageTopic].en}</span><a href="#lesson/${stageTopic}/lab" aria-label="${tr('افتح الجهاز','Open apparatus')}" id="liveLink">${icon('expand')}</a><span id="stageNote" dir="${tr('rtl','ltr')}"></span></div>
+<div class="run">${transport()}<a id="readLive" href="#lesson/${stageTopic}">${icon('study',18)}${tr('افتح الشرح','Open lesson')}${forward()}</a></div></section>`
+}
+
 function shortcut(p,ico,a,e,sub,esub){
 return `<a class="jump" href="#${p}"><span class="tile">${icon(ico,24)}</span><div><h3>${tr(a,e)}</h3><small>${tr(sub,esub)}</small></div></a>`
 }
 function shortcuts(){
-return `<div class="jumps">${shortcut('solve','math','طريقة الحل','Walkthroughs','8 أمثلة محلولة','8 guided examples')+shortcut('expected','exam','الامتحان المتوقّع','Expected final','اختار سؤالين من أربعة','Choose two of four')+shortcut('quiz','quiz','اختبر نفسك','Quiz','40 سؤال بأربع طرق','40 questions in 4 modes')+shortcut('laws','papers','ورقة القوانين','Formula sheet','القوانين والوحدات','Equations and units')}</div>`
+return `<div class="jumps">${shortcut('solve','math','طريقة الحل','Solutions','8 أمثلة محلولة','8 guided examples')+shortcut('expected','exam','الامتحان المتوقّع','Expected final','اختار سؤالين من أربعة','Choose two of four')+shortcut('quiz','quiz','اختبر نفسك','Quiz','40 سؤال بأربع طرق','40 questions in 4 modes')+shortcut('laws','papers','ورقة القوانين','Formula sheet','القوانين والوحدات','Equations and units')}</div>`
 }
 function searchPapers(v){
 let shown=0
@@ -185,7 +202,7 @@ $id('matches').textContent=shown
 }
 function paperIndex(){
 let list=papers.map((p,k)=>[p,k]).filter(([[i,r],k])=>(filter<0||i===filter)&&(year==='all'?![31,32].includes(k):year==='Guide'?expected.includes(k):year==='Manual'?!expected.includes(k)&&k>=18:r.startsWith(year)))
-return `<div class="row"><h1>${sectionNames()[1]}</h1><div class="actions">${btn('mock',icon('exam')+tr('محاكاة 2024','2024 mock'))}${btn('expected',tr('الامتحان المتوقّع','Expected final'),'primary')}</div></div>
+return `<div class="row"><h1>${sectionNames()[1]}</h1><div class="actions">${btn('expected',tr('الامتحان المتوقّع','Expected final'),'primary')}</div></div>
 <section class="panel find"><div class="row"><b>${tr('اختار التجربة','Topic')}</b><span>${tr('راجعت','Seen')} <b id="seen">${state.seen.length}</b></span></div>
 <div class="actions filters">${[-1,0,1,2,3].map(i=>`<button onclick="filter=${i};render(false)" class="${i===filter?'primary':''}">${i<0?tr('الكل','All'):title(i)}</button>`).join('')}</div>
 <div class="actions">${['all','2024','2023','Guide','Manual'].map((y,j)=>`<button class="${year===y?'picked':''}" onclick="year='${y}';render(false)">${[tr('كل المصادر','All sources'),'2024','2023',tr('المتوقّع','Expected'),tr('مناقشة وتدريب','Discussion & practice')][j]}</button>`).join('')}</div>
@@ -194,12 +211,12 @@ return `<div class="row"><h1>${sectionNames()[1]}</h1><div class="actions">${btn
 ${list.map(([,k])=>question(k)).join('')||`<p class="panel">${tr('ماكو سؤال مطابق. جرّب كل المصادر.','No questions match. Select all sources.')}</p>`}`
 }
 state.expected??={ids:[],text:{},sent:false}
-const mockState=()=>page==='expected'?state.expected:state.mock
+const mockState=()=>state.expected
 function examPage(){
-let ex=page==='expected',m=mockState(),order=ex?[0,1,2,3]:[0,2,1],q=ex?expected:[0,1,2,3,4,5]
-return `${crumbs(tr('المحاكاة','Mock exam'),'quiz',sectionNames()[2])}<div class="row"><h1>${ex?tr('الامتحان المتوقّع','Expected final'):tr('محاكاة نهائي 2024','2024 mock final')}</h1>${btn(ex?'mock':'expected',ex?tr('ورقة 2024','2024 paper'):tr('الامتحان المتوقّع','Expected final'))}</div>
-<p>${ex?tr('نموذج تدريبي من الدليل ص 12–15. اختار سؤالين من أربعة، لكل سؤال فرعين و50 درجة مقترحة.','Practice from guide pp.12–15. Choose two of four, each with two parts and 50 suggested marks.'):tr('11 كانون الأول 2024 · الورقة تطلب سؤالين من خمسة. اختار سؤالين من الثلاثة الداخلة. لكل سؤال فرعين.','11 Dec 2024 · Pick two of the three in scope from the five-question paper. Answer both parts.')}</p>
-<div class="actions filters">${order.map((i,k)=>`<button onclick="selectMock(${i})" class="${m.ids.includes(i)?'primary':''}" ${m.sent||m.ids.length===2&&!m.ids.includes(i)?'disabled':''}>Q${ex?k+1:[1,3,5][k]} · ${title(i)}</button>`).join('')}</div>
+let m=mockState(),order=[0,1,2,3],q=expected
+return `${crumbs(tr('امتحان كتابي','Written exam'),'quiz',sectionNames()[2])}<h1>${tr('الامتحان المتوقّع','Expected final')}</h1>
+<p>${tr('اختار سؤالين من أربعة. لكل سؤال فرعين و50 درجة مقترحة. النموذج من الدليل ص 12–15.','Choose two of four. Each has two parts and 50 suggested marks. From the guide pp. 12–15.')}</p>
+<div class="actions filters">${order.map((i,k)=>`<button onclick="selectMock(${i})" class="${m.ids.includes(i)?'primary':''}" ${m.sent||m.ids.length===2&&!m.ids.includes(i)?'disabled':''}>Q${k+1} · ${title(i)}</button>`).join('')}</div>
 ${m.sent?`<p class="notice">${tr('تم التسليم. قارن جوابك بالنموذج ومعيار المراجعة. التصحيح ذاتي.','Submitted. Self-mark using the model answers and criteria.')}</p>`:''}
 ${q.filter(k=>m.ids.includes(papers[k][0])).map(k=>question(k,true)).join('')}
 ${m.sent?`<button class="primary" onclick="Object.assign(mockState(),{ids:[],text:{},sent:false});save();render()">${tr('محاولة جديدة','New attempt')}</button>`:`<button class="primary" onclick="mockState().sent=true;save();render()" ${m.ids.length<2?'disabled':''}>${tr('سلّم وشوف الأجوبة','Submit & reveal')} (${m.ids.length}/2)</button>`}`
@@ -228,9 +245,7 @@ const explain=[
 ['ليش القمة أبرد؟','فوق التغذية يزداد تركيز المكوّن الأخف بالبخار، وتحتها ينفصل المكوّن الخفيف عن السائل الهابط. عند ضغط متقارب يغلي خليط القمة الأغنى بالإيثانول بحرارة أقل.','The rectifying section enriches rising vapour. The stripping section removes light material from the descending liquid.'],
 ['شلون أختار الموازنة؟','ارسم دائرة حول اللي يسأل عنه. إذا حول البرج والمكثّف والغلاية سويّة، الراجع يبقى داخل الدائرة. إذا حول المكثّف وحده، الراجع والناتج يطلعون منها، فنجمعهم لإيجاد البخار.','Whole system → F = D + B. Total condenser only → V₁ = L₀ + D.']]
 ]
-function how(i){
-return `<section class="panel explain"><h2>${tr('شلون نفهم النتيجة؟','Reading the result')}</h2>${explain[i].map(([q,a,e])=>`<div><h3 dir="rtl">${q}</h3><p dir="rtl">${a}</p><p dir="ltr">${e}</p></div>`).join('')}${labFocus(i)}</section>`
-}
+
 const eqNames=[
 ['تركيز المادة الصلبة','سرعة نزول الحد الفاصل','سرعة جسيم منفرد حسب ستوكس','كفاءة الإزالة','تركيز المعلّق بعد الهبوط','السرعة بالمتر لكل ساعة','فيض الصلب ومساحة الحوض'],
 ['الكسر والنسبة المحتجزة','النسبة المارّة','استرجاع الكتلة','نسبة التكسير','قطر الفئة والمتوسط الحسابي','قطر ساوتر'],
