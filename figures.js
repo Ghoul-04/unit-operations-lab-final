@@ -31,14 +31,14 @@ ${table(log?['t','W','ln W','t ln W','t²']:['t','C','tC','t²'],data.map(([t,w,
 <p dir="ltr">The last row contains column totals. Use unrounded values in the fit.</p><p dir="rtl">السطر الأخير للمجاميع. الأرقام المعروضة مقرّبة فقط، الحساب يستعمل الدقة الكاملة.</p>
 ${lines([`s = (6 × ${f(XY)} − ${X} × ${f(Y)}) / (6 × ${XX} − ${X}²)`,`s = ${m.toFixed(11)}`,`q = (${f(Y)} − ${X} × s) / 6 = ${c.toFixed(9)}`])}
 ${log?graph(data.map(r=>[r[0],r[2]]),'t (s)','ln [W / g]',x=>m*x+c):''}
-<p dir="rtl">${log?'الورقة اليدوية صحيحة بطريقة التحويل، بس ما كمّلت حساب الثابتين. قيمة a تقدير من كل القراءات، لهذا تختلف عن 100. النموذج للمدى المقاس فقط، وما يصح نمدّه حتى يصير وزن المادة الصلبة صفراً.':'تدقيق الحل اليدوي يعطي نفس المجاميع. التقاطع المكتوب 59.91 ما يطابق التعويض الدقيق. لو قرّبت الميل إلى 0.33 قبل الأوان يطلع 59.9167 تقريباً.'}</p></details>
+<p dir="rtl">${log?'قيمة a تقدير من كل القراءات، لهذا تختلف عن 100. النموذج للمدى المقاس فقط، وما يصح نمدّه حتى يصير وزن المادة الصلبة صفراً.':'احتفظ بالميل الكامل حتى تحسب التقاطع. تقريب الميل إلى 0.33 قبل التعويض يغيّر التقاطع من 59.81 إلى 59.92 تقريباً.'}</p></details>
 <label>${tr('جرّب الزمن وشوف التقدير','Explore fitted values')}<input type="range" min="0" max="${X/3}" value="0" data-slope="${m}" data-base="${c}" data-log="${+log}" dir="ltr"></label>
 <output dir="ltr">t = 0 s   ·   ${log?'W ≈ 93.94 g':'C ≈ 59.81 mg/L'}</output>`
 }
-const trends=[['Air humidity Y (kg/kg)','كلما زادت رطوبة الهواء يقل فرق الرطوبة عن السطح، فينخفض المعدل عند ثبات حرارة السطح ومعامل الانتقال.'],['Dry bulb (°C)','رفع درجة البصيلة الجافة مع ثبات الرطوبة المطلقة والجريان يوفّر حرارة أكثر للتبخّر.'],['Wet surface ≈ Tw (°C)','هذا تفسير الرسم اليدوي الصاعد. إذا ارتفعت حرارة السطح المبلل مع ثبات رطوبة الهواء تزيد رطوبة الإشباع على السطح.'],['Air flow (m³/s)','زيادة الجريان تحسّن انتقال الحرارة والكتلة عند ثبات ظروف الدخول، ويضعف الأثر إذا سيطر الانتشار الداخلي.']]
+const trends=[['Air humidity Y (kg/kg)','كلما زادت رطوبة الهواء يقل فرق الرطوبة عن السطح، فينخفض المعدل عند ثبات حرارة السطح ومعامل الانتقال.'],['Dry bulb (°C)','رفع درجة البصيلة الجافة مع ثبات الرطوبة المطلقة والجريان يوفّر حرارة أكثر للتبخّر.'],['Wet surface ≈ Tw (°C)','إذا ارتفعت حرارة السطح المبلل مع ثبات رطوبة الهواء تزيد رطوبة الإشباع على السطح.'],['Air flow (m³/s)','زيادة الجريان تحسّن انتقال الحرارة والكتلة عند ثبات ظروف الدخول، ويضعف الأثر إذا سيطر الانتشار الداخلي.']]
 function trend(other=false){
 return `<p dir="rtl">رسوم نوعية لفترة المعدل الثابت مع تغيير العامل المذكور. شكل الانحناء تقريبي. المحور العمودي هو الفيض R.</p>
-<div class="chartgrid">${trends.map(([x,y],i)=>`<div>${graph([[0,0],[1,.36],[2,.66],[3,.86],[4,1]].map(([a,b])=>[a,i===0||(i===2&&other)?1-b:i===2?Math.pow(a/4,1.5):b]),i===2&&other?'Inlet wet bulb (°C)':x,'R (kg/m²·s)',null,true)}<p dir="rtl">${i===2&&other?'إذا ثبّتنا البصيلة الجافة والضغط وزادت قراءة البصيلة الرطبة للهواء، فالهوا أرطب ومعدل التجفيف ينخفض.':y}</p>${i===2?`<button onclick="this.closest('.trends').innerHTML=trend(${!other})">${other?'ارجع لفرضية الورقة':'ثبّت البصيلة الجافة'}</button>`:''}</div>`).join('')}</div>`
+<div class="chartgrid">${trends.map(([x,y],i)=>`<div>${graph([[0,0],[1,.36],[2,.66],[3,.86],[4,1]].map(([a,b])=>[a,i===0||(i===2&&other)?1-b:i===2?Math.pow(a/4,1.5):b]),i===2&&other?'Inlet wet bulb (°C)':x,'R (kg/m²·s)',null,true)}<p dir="rtl">${i===2&&other?'إذا ثبّتنا البصيلة الجافة والضغط وزادت قراءة البصيلة الرطبة للهواء، فالهوا أرطب ومعدل التجفيف ينخفض.':y}</p>${i===2?`<button onclick="this.closest('.trends').innerHTML=trend(${!other})">${other?'ثبّت رطوبة الهواء':'ثبّت البصيلة الجافة'}</button>`:''}</div>`).join('')}</div>`
 }
 function sieve(){
 return `<p dir="rtl">مثال تدريبي على عينة 1000 g. وزن أول منخل فارغ 380 g ومحمل 500 g. المحتجز 120 g، يعني 12%. عدّل الكتل الصافية وشوف شلون يتغيّر المار.</p>
@@ -92,12 +92,12 @@ rows(4,j=>`<rect x="217" y="${72+j*27}" width="112" height="24" rx="4" fill="#e6
 return `<svg role="img" aria-label="${a.en}" viewBox="0 0 360 246" stroke="#334869" stroke-width="3" fill="none" stroke-linejoin="round">${parts.map((p,j)=>`<g opacity="${j===s||s<0?1:.54}" style="${j===s?'filter:drop-shadow(0 0 4px '+c+')':''}">${p}</g>`).join('')}</svg>`
 }
 let mode3=true,spin=0,pitch=0,magnify=1,failed=false
-function paint(){
-document.querySelectorAll('canvas[data-id]').forEach(el=>{
+function paint(one=false){
+document.querySelectorAll(one===true?'canvas[data-step]':'canvas[data-id]').forEach(el=>{
 let id=+el.dataset.id,active=el.hasAttribute('data-step')
 if(!window.labRender||failed||active&&!mode3)return
-try{labRender(el,id,active?+el.dataset.step:-1,active?spin:0,active?pitch:0,active?magnify:1);el.hidden=false;el.previousElementSibling.hidden=true}
-catch(err){failed=true;console.warn('2D fallback',err.message);if(active)apparatus();document.querySelectorAll(".tag").forEach(b=>b.textContent="2D")}
+try{labRender(el,id,active?+el.dataset.step:-1,active?spin:0,active?pitch:0,active?magnify:1,active?clockT-Math.min(3,Math.floor(clockT)):0);el.hidden=false;el.previousElementSibling.hidden=true}
+catch(err){failed=true;console.warn('2D fallback',err.message);if(active&&onLab())apparatus();document.querySelectorAll(".tag").forEach(b=>b.textContent="2D")}
 })
 }
 window.addEventListener('load',paint)
@@ -110,10 +110,11 @@ if(!el)return
 let i=topic,s=state.steps[i],t=topics[i],d=mode3&&!failed
 let coords=[[[78,69],[28,26],[68,44],[34,78]],[[24,36],[44,26],[69,50],[64,77]],[[64,21],[23,49],[44,30],[62,57]],[[29,58],[46,79],[69,24],[46,40]]][i]
 let flat=[[[62,28],[35,20],[37,55],[63,82]],[[20,25],[40,70],[75,45],[76,80]],[[62,19],[15,55],[44,35],[61,62]],[[17,44],[34,83],[77,19],[48,51]]][i]
-el.innerHTML=`<div class="scene"><div class="models"><button class="${d?'on':''}" onclick="mode3=true;apparatus()" ${failed?'disabled':''}>3D</button><button class="${!d?'on':''}" onclick="mode3=false;apparatus()">2D</button></div><div dir="ltr" class="viewport" tabindex="0" aria-label="Rotate with arrow keys">${art(i,s)}
+el.innerHTML=`<div class="scene"><div class="models"><button class="${d?'on':''}" onclick="mode3=true;stopLab();apparatus()" ${failed?'disabled':''}>3D</button><button class="${!d?'on':''}" onclick="mode3=false;stopLab();apparatus()">2D</button></div><div dir="ltr" class="viewport" tabindex="0" aria-label="Rotate with arrow keys">${art(i,s)}
 ${(d?coords:flat).map(([x,y],k)=>`<button class="spot ${s===k?'on':''}" style="left:${x}%;top:${y}%" onclick="setStep(${k})" title="${t.steps[k][1]}" aria-label="${t.steps[k][0]} · ${t.steps[k][1]}">${k+1}</button>`).join('')}</div>
 <div class="tools">${d?`<button aria-label="Rotate left" onclick="turn(-.4)">↶</button><button aria-label="Rotate right" onclick="turn(.4)">↷</button><button aria-label="Zoom in" onclick="turn(0,.12)">+</button><button aria-label="Zoom out" onclick="turn(0,-.12)">−</button><button onclick="resetView()">${tr('ضبط','Reset')}</button>`:''}</div></div>
-<div class="caption"><strong>${s+1} / 4 · ${t.steps[s][1]}</strong><p dir="rtl">${t.steps[s][2]}</p><p dir="ltr">${t.steps[s][3]}</p><div class="row"><button onclick="setStep(${s-1})" ${s?'':'disabled'}>${tr('السابق','Back')}</button><button class="primary" onclick="setStep(${(s+1)%4})">${s===3?tr('من البداية','Replay'):tr('الخطوة التالية','Next step')}</button></div></div>`
+<div id="lineNow" class="lineNow" data-n="${s}">${tr(narration[i][s],t.steps[s][1])}</div>${transport()}<div class="caption"></div>`
+playLabel();updateCaption(i,s)
 let v=el.querySelector('.viewport'),pt=null
 v.onpointerdown=e=>{if(!d||e.target.closest('button'))return;pt=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId)}
 v.onpointermove=e=>{if(!pt)return;pitch=Math.min(.68,Math.max(-.49,pitch+(e.clientY-pt[1])*.008));turn((pt[0]-e.clientX)*.012);pt=[e.clientX,e.clientY]}
@@ -122,5 +123,5 @@ v.onkeydown=e=>{if(d&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefau
 paint()
 }
 function turn(a,z=0){spin+=a;magnify=Math.min(1.6,Math.max(.7,magnify+z));document.querySelectorAll('.spot').forEach(el=>el.hidden=!!(spin||pitch||magnify!==1));paint()}
-function resetView(){pitch=spin=0;magnify=1;apparatus()}
-function setStep(s){state.steps[topic]=s;save();document.querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',j===s));resetView()}
+function resetView(){stopLab();pitch=spin=0;magnify=1;apparatus()}
+function setStep(s){stopLab();clockT=s;state.steps[topic]=s;save();document.querySelectorAll('.step').forEach((b,j)=>b.classList.toggle('on',j===s));resetView()}
