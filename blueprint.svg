@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 275" fill="none" stroke="#94cdff" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M0 27V0H27" stroke-opacity=".2" stroke-width="1"/></pattern>
+<pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke-opacity=".6" stroke-width=".8"/></pattern>
+<linearGradient id="glass"><stop stop-color="#72abff" stop-opacity=".35"/><stop offset=".19" stop-color="#c3f4ff" stop-opacity=".54"/><stop offset=".45" stop-color="#528aff" stop-opacity=".12"/><stop offset=".84" stop-color="#3962cc" stop-opacity=".36"/><stop offset="1" stop-color="#a1eaff" stop-opacity=".56"/></linearGradient>
+<g id="tray"><path d="M0 0h52v5H0z" fill="url(#glass)"/><path d="M8 5v11h37m-22-7h1m5 3h1"/></g>
+<g id="dial"><circle r="10" fill="#24458c"/><circle r="7.6"/><path d="M0 0l4-4m-9 6v1m10 0V2M0-6v1"/></g>
+<g id="valve"><path d="M-7-6L7 6V-6L-7 6Z" fill="#243c98"/><path d="M0 0v-10m-5 0h10"/></g>
+<g id="plus"><path d="M-4 0h8M0 4v-8"/></g>
+<g id="tube"><rect width="79" height="30" rx="11" fill="url(#glass)"/><path d="M10 0v30m58 0V0M0 15h12l6-10 8 20 7-20 7 20 7-20 7 20 7-20 6 10h12"/></g>
+</defs>
+<path fill="url(#grid)" stroke="none" d="M0 0h610v275H0z"/>
+<g opacity=".58" stroke-width=".9"><path stroke-dasharray="6 6" d="M0 238h563M0 60h502M244 0v275M424 32v203M78 0v275M119 212h380"/>
+<use href="#plus" x="78" y="60"/><use href="#plus" x="424" y="60"/><use href="#plus" x="424" y="238"/><use href="#plus" x="244" y="238"/><use href="#plus" x="78" y="238"/>
+<path d="M193 214V62m5 5-5-5-5 5m0 142 5 5 5-5m-15-147h29m-29 152h29M371 97h69l34-32h58M284 201h78l35 35M14 153h80m0-5v10"/>
+<path d="M419 171v-58m0 58h94m-87-10q44-11 77-42" stroke-width="1.6"/><path d="M428 123l70 40M450 113v58m26-58v58m25-58v58m-82-28h93" opacity=".5"/>
+</g>
+<g stroke="#b1ddff">
+<path d="M215 218h58m-50 0v19m42 0v-19m-48 19h12m30 0h12M220 77q0-18 24-18t24 18v123q0 18-24 18t-24-18z" fill="url(#glass)"/>
+<path d="M229 73v127m29-127v127" opacity=".6"/>
+<use href="#tray" x="218" y="78"/><use href="#tray" x="218" y="96"/><use href="#tray" x="218" y="114"/><use href="#tray" x="218" y="132"/><use href="#tray" x="218" y="150"/><use href="#tray" x="218" y="168"/><use href="#tray" x="218" y="186"/>
+<path d="M221 201h46q-1 16-23 16t-23-16" fill="url(#shade)"/>
+<path d="M241 59V33q0-6 6-6h54v5h-55v27m134-32h14q6 0 6 6v61h-31m11-62h15v57h-26"/>
+<use href="#tube" x="301" y="15"/>
+<path d="M325 15V4m34 41v15h32m-46 36v29h70m-70-17h-57V86h-20m0 4h16v22h61"/>
+<use href="#valve" x="308" y="110"/><use href="#valve" x="383" y="125"/>
+<rect x="319" y="77" width="56" height="25" rx="12" fill="url(#glass)"/><path d="M321 92h52q-3 9-12 9h-26q-10 0-14-9" fill="url(#shade)"/>
+<path d="M268 180h22v-16h24m-46 21h27v-16h19M244 218v9h110v-42m-105 33v5h100v-38m-75 42v18h145M271 99h8v-37h16"/>
+<use href="#tube" x="314" y="154"/><use href="#dial" x="293" y="63"/><use href="#valve" x="316" y="225"/><use href="#valve" x="380" y="245"/>
+<path d="M70 195h31v-55q0-19 26-19t26 19v66q0 14-26 14t-26-14v-11m10 23v19m32-19v19m-38 0h11m21 0h12" fill="url(#glass)"/>
+<path d="M103 166h48v39q0 13-24 13t-24-13z" fill="url(#shade)"/>
+<path d="M98 138h58v5H98zm0 59h58v5H98zm23-76v-8h12v8m-6-8V82h38v60h54m-54 4h54m-92-64H64m38 95H47v48h33"/>
+<use href="#valve" x="93" y="82"/><use href="#valve" x="188" y="144"/><use href="#dial" x="127" y="103"/>
+<path d="M57 256h391M168 25h35l23 31M87 131H53l-28-28M397 190h47l21 20h37" opacity=".7"/>
+</g>
+<g fill="#8ceaff" stroke="none"><circle cx="345" cy="125" r="3"/><circle cx="164" cy="82" r="3"/><circle cx="502" cy="210" r="3"/><circle cx="168" cy="25" r="3"/><circle cx="503" cy="119" r="3"/><circle cx="25" cy="103" r="3"/><circle cx="226" cy="56" r="3"/><circle cx="419" cy="245" r="3"/></g>
+</svg>
